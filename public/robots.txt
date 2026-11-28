@@ -4,4 +4,4 @@ Disallow: /admin/
 Disallow: /owner/
 Disallow: /manager/
 
-Sitemap: https://patnapropertybazar.in/sitemap.xml
+Sitemap: https://patnabiz.in/sitemap.xml
