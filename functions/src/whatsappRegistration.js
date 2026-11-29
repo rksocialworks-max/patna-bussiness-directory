@@ -25,7 +25,7 @@ const FIELDS = [
 ];
 
 function normalizePhone(value) {
-  return String(value || '').replace(/\\D/g, '').slice(-15);
+  return String(value || '').replace(/\D/g, '').slice(-15);
 }
 function safeText(value, max = 500) {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -51,7 +51,7 @@ async function aiExtract(text, field, existing) {
     'Current field: ' + field.key + ' (' + field.label + ').',
     'Already collected: ' + JSON.stringify(existing),
     'User message: ' + text,
-  ].join('\\n');
+  ].join('\n');
   try {
     const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(key), {
       method: 'POST',
@@ -92,7 +92,7 @@ function buildSummary(data) {
     'विवरण: ' + (data.description || '-'),
     '',
     'सबमिट करने के लिए YES लिखें। किसी जानकारी को बदलने के लिए EDIT लिखें, या CANCEL लिखकर रुकें।',
-  ].join('\\n');
+  ].join('\n');
 }
 async function processMessage(phone, messageId, text) {
   const msgRef = db.collection('whatsapp_processed_messages').doc(messageId);
