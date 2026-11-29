@@ -185,7 +185,7 @@ exports.notifyWhatsAppRegistrationReview = onCall({
   const phone = normalizePhone(request.data?.phone);
   const decision = request.data?.decision;
   const businessName = safeText(request.data?.businessName, 160) || 'आपका व्यवसाय';
-  if (!/^\\d{10}$/.test(phone) || !['approved', 'rejected'].includes(decision)) {
+  if (!/^\d{10}$/.test(phone) || !['approved', 'rejected'].includes(decision)) {
     throw new HttpsError('invalid-argument', 'Valid phone and review decision are required.');
   }
   const text = decision === 'approved'
