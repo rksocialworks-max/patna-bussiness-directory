@@ -22,7 +22,7 @@ Set these secrets from a trusted terminal using Firebase CLI:
 - `WHATSAPP_ACCESS_TOKEN`: Meta Cloud API access token.
 - `WHATSAPP_PHONE_NUMBER_ID`: Meta phone-number ID.
 - `WHATSAPP_APP_SECRET`: Meta app secret, used to verify webhook signatures.
-- `GEMINI_API_KEY`: optional; enables AI extraction of user answers. Without it, the bot uses a basic field-by-field conversational fallback.
+- `GEMINI_API_KEY`: required for the AI answer-extraction step; if the AI request fails, the handler falls back to capturing the user's text as the current field answer.
 
 Example command (the CLI will prompt for the value):
 ```bash
