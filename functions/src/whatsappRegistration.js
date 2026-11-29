@@ -101,11 +101,9 @@ async function processMessageCore(phone, text) {
 
   if (['CANCEL', 'CANCEL REGISTRATION', 'रद्द', 'बंद'].includes(upper)) {
     await sessionRef.delete().catch(() => {});
-    await msgRef.create({ processedAt: FieldValue.serverTimestamp() });
     return 'रजिस्ट्रेशन रोक दिया गया है। जब चाहें START लिखकर फिर शुरू कर सकते हैं।';
   }
   if (['START', 'REGISTER', 'REGISTRATION', 'शुरू', 'रजिस्टर'].includes(upper) && session.step === 0 && Object.keys(session.data || {}).length === 0) {
-    await msgRef.create({ processedAt: FieldValue.serverTimestamp() });
     return 'नमस्कार! 👋 Patna Business Directory पर आपका व्यवसाय मुफ्त रजिस्टर किया जा सकता है।\\n\\nसबसे पहले अपने व्यवसाय का नाम बताएं।';
   }
   if (session.state === 'confirm') {
@@ -121,7 +119,6 @@ async function processMessageCore(phone, text) {
         conversationId: phone,
       });
       await sessionRef.delete();
-      await msgRef.create({ processedAt: FieldValue.serverTimestamp() });
       return 'धन्यवाद! ✅ आपकी जानकारी Admin Approval के लिए भेज दी गई है। स्वीकृति के बाद आपको WhatsApp पर सूचना मिलेगी।\\nRegistration ID: ' + submissionRef.id;
     }
     if (['EDIT', 'बदलें', 'सुधार'].includes(upper)) {
@@ -129,10 +126,8 @@ async function processMessageCore(phone, text) {
       session.state = 'collecting';
       session.data = {};
       await sessionRef.set(session, { merge: true });
-      await msgRef.create({ processedAt: FieldValue.serverTimestamp() });
       return 'ठीक है, हम जानकारी दोबारा भरेंगे। आपके व्यवसाय का नाम क्या है?';
     }
-    await msgRef.create({ processedAt: FieldValue.serverTimestamp() });
     return 'कृपया YES लिखकर सबमिट करें, EDIT लिखकर जानकारी दोबारा भरें, या CANCEL लिखें।';
   }
 
@@ -140,13 +135,11 @@ async function processMessageCore(phone, text) {
   if (!field) {
     session.state = 'confirm';
     await sessionRef.set(session, { merge: true });
-    await msgRef.create({ processedAt: FieldValue.serverTimestamp() });
     return buildSummary(session.data);
   }
   const extracted = await aiExtract(input, field, session.data || {});
   const value = typeof extracted === 'string' ? extracted : extracted.value;
   if (!value) {
-    await msgRef.create({ processedAt: FieldValue.serverTimestamp() });
     return 'मुझे यह जानकारी समझ नहीं आई। कृपया ' + field.label + ' बताएं।';
   }
   session.data[field.key] = value;
@@ -155,12 +148,10 @@ async function processMessageCore(phone, text) {
   if (next) {
     session.state = 'collecting';
     await sessionRef.set(session, { merge: true });
-    await msgRef.create({ processedAt: FieldValue.serverTimestamp() });
     return 'धन्यवाद! ' + next.label + ' बताएं।';
   }
   session.state = 'confirm';
   await sessionRef.set(session, { merge: true });
-  await msgRef.create({ processedAt: FieldValue.serverTimestamp() });
   return buildSummary(session.data);
 }
 
