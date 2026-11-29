@@ -25,13 +25,10 @@ const FIELDS = [
 ];
 
 function normalizePhone(value) {
-  return String(value || '').replace(/\D/g, '').slice(-15);
+  return String(value || '').replace(/\D/g, '').slice(-10);
 }
 function safeText(value, max = 500) {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
-}
-function getNextField(data) {
-  return FIELDS.find((field) => !safeText(data[field.key], field.key === 'description' ? 1000 : 200));
 }
 function verifySignature(rawBody, signature, secret) {
   if (!rawBody || !signature || !secret || !signature.startsWith('sha256=')) return false;
@@ -41,7 +38,8 @@ function verifySignature(rawBody, signature, secret) {
   return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(received));
 }
 async function aiExtract(text, field, existing) {
-  const key = GEMINI_API_KEY.value();
+  let key = '';
+  try { key = GEMINI_API_KEY.value() || ''; } catch { key = ''; }
   if (!key) return safeText(text, field.key === 'description' ? 1000 : 200);
   const prompt = [
     'You are a multilingual business-registration assistant for Patna Business Directory.',
