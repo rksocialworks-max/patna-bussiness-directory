@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import ApperIcon from '@/components/ApperIcon';
+import { notifyWhatsAppRegistrationReview } from '@/services/firebase/functions';
 
 export const route = { path: '/admin/whatsapp-registrations', layout: 'owner', access: "profile === 'Admin_c'" };
 export const nav = { icon: 'MessageCircle', label: 'WhatsApp Registrations', section: 'Administration', profiles: ['Admin_c'], order: 4 };
@@ -52,7 +53,10 @@ export default function AdminWhatsAppRegistrations() {
         featured_order_c: 99,
       });
       await updateDocument(COLLECTIONS.whatsappSubmissions, record.id, { status: 'approved', businessId: business.id, reviewedAt: new Date().toISOString() }, { skipRead: true });
-      toast.success('Listing Approved और Business Directory में जोड़ दी गई।');
+      let notice = 'Listing Approved और Business Directory में जोड़ दी गई।';
+      try { await notifyWhatsAppRegistrationReview({ phone, decision: 'approved', businessName: record.businessName }); }
+      catch { notice += ' WhatsApp confirmation नहीं भेजा जा सका।'; }
+      toast.success(notice);
       await run();
     } catch (e) {
       toast.error(e?.message || 'Registration approve नहीं हो सका।');
@@ -64,7 +68,10 @@ export default function AdminWhatsAppRegistrations() {
     if (reason === null) return;
     try {
       await updateDocument(COLLECTIONS.whatsappSubmissions, record.id, { status: 'rejected', rejectionReason: reason.trim(), reviewedAt: new Date().toISOString() }, { skipRead: true });
-      toast.success('WhatsApp registration rejected.');
+      let notice = 'WhatsApp registration rejected.';
+      try { await notifyWhatsAppRegistrationReview({ phone: record.phone, decision: 'rejected', businessName: record.businessName }); }
+      catch { notice += ' ग्राहक को WhatsApp सूचना नहीं भेजी जा सकी।'; }
+      toast.success(notice);
       await run();
     } catch (e) {
       toast.error(e?.message || 'Registration reject नहीं हो सका।');
