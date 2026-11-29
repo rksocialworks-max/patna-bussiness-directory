@@ -8,7 +8,7 @@ import ApperIcon from '@/components/ApperIcon';
 export const route = { path: '/admin/whatsapp-registrations', layout: 'owner', access: "profile === 'Admin_c'" };
 export const nav = { icon: 'MessageCircle', label: 'WhatsApp Registrations', section: 'Administration', profiles: ['Admin_c'], order: 4 };
 
-const cleanPhone = (value) => String(value || '').replace(/\\D/g, '');
+const cleanPhone = (value) => String(value || '').replace(/\D/g, '');
 
 export default function AdminWhatsAppRegistrations() {
   const { data, loading, error, run } = useFetch(async () => {
