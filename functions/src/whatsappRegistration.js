@@ -92,10 +92,7 @@ function buildSummary(data) {
     'सबमिट करने के लिए YES लिखें। किसी जानकारी को बदलने के लिए EDIT लिखें, या CANCEL लिखकर रुकें।',
   ].join('\n');
 }
-async function processMessage(phone, messageId, text) {
-  const msgRef = db.collection('whatsapp_processed_messages').doc(messageId);
-  const msgSnap = await msgRef.get();
-  if (msgSnap.exists) return;
+async function processMessageCore(phone, text) {
   const sessionRef = db.collection('whatsapp_registration_sessions').doc(phone);
   const sessionSnap = await sessionRef.get();
   const session = sessionSnap.exists ? sessionSnap.data() : { data: {}, step: 0, state: 'collecting' };
@@ -165,6 +162,25 @@ async function processMessage(phone, messageId, text) {
   await sessionRef.set(session, { merge: true });
   await msgRef.create({ processedAt: FieldValue.serverTimestamp() });
   return buildSummary(session.data);
+}
+
+async function processMessage(phone, messageId, text) {
+  const msgRef = db.collection('whatsapp_processed_messages').doc(messageId);
+  const reserved = await db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(msgRef);
+    if (snapshot.exists && snapshot.data()?.status !== 'failed') return false;
+    transaction.set(msgRef, { status: 'processing', receivedAt: FieldValue.serverTimestamp() });
+    return true;
+  });
+  if (!reserved) return null;
+  try {
+    const reply = await processMessageCore(phone, text);
+    await msgRef.update({ status: 'processed', processedAt: FieldValue.serverTimestamp() });
+    return reply;
+  } catch (error) {
+    await msgRef.update({ status: 'failed', failedAt: FieldValue.serverTimestamp() }).catch(() => {});
+    throw error;
+  }
 }
 
 exports.whatsappRegistrationWebhook = onRequest({
