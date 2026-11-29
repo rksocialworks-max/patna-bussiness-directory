@@ -326,6 +326,13 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /whatsapp_registration_submissions/{submissionId} {
+      // WhatsApp webhook writes with Admin SDK; only Admins can review submissions.
+      allow get, list: if isAdmin();
+      allow update: if isAdmin();
+      allow create, delete: if false;
+    }
+
     match /users/{userId} {
       allow get: if isAdmin() || (signedIn() && request.auth.uid == userId);
       allow list: if isAdmin();
