@@ -120,3 +120,10 @@ export async function rejectManualPremiumPayment({ paymentId, reason }) {
   const result = await callable({ paymentId, reason });
   return result.data;
 }
+/** Admin-triggered WhatsApp notice after registration review. */
+export async function notifyWhatsAppRegistrationReview(payload) {
+  const callable = httpsCallable(requireFunctions(), 'notifyWhatsAppRegistrationReview');
+  const result = await callable(payload);
+  return result.data;
+}
+

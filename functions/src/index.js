@@ -986,3 +986,6 @@ exports.approveManualPremiumPayment = onCall(
     return result;
   },
 );
+
+// WhatsApp conversational business registration webhook.
+Object.assign(exports, require('./whatsappRegistration'));

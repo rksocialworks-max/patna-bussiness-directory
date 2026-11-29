@@ -41,7 +41,9 @@ jobs:
           VITE_FIREBASE_APPCHECK_SITE_KEY: ${{ vars.VITE_FIREBASE_APPCHECK_SITE_KEY }}
 
       - name: Check Cloud Functions syntax
-        run: node --check functions/src/index.js
+        run: |
+          node --check functions/src/index.js
+          node --check functions/src/whatsappRegistration.js
 
       - name: Install Cloud Functions dependencies
         run: npm install
