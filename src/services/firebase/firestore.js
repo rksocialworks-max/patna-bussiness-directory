@@ -50,6 +50,7 @@ export const COLLECTIONS = Object.freeze({
   supportRequests: 'support_requests',
   reports: 'reports',
   privacyRequests: 'privacy_requests',
+  whatsappSubmissions: 'whatsapp_registration_submissions',
 });
 
 function requireDb() {
