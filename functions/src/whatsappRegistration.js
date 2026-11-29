@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 const { getApps, initializeApp } = require('firebase-admin/app');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
-const { onRequest } = require('firebase-functions/v2/https');
+const { onRequest, onCall, HttpsError } = require('firebase-functions/v2/https');
 const { defineSecret } = require('firebase-functions/params');
 
 if (!getApps().length) initializeApp();
@@ -173,6 +173,31 @@ async function processMessage(phone, messageId, text) {
     throw error;
   }
 }
+
+exports.notifyWhatsAppRegistrationReview = onCall({
+  region: REGION,
+  secrets: [WA_ACCESS_TOKEN, WA_PHONE_NUMBER_ID],
+}, async (request) => {
+  const role = request.auth?.token?.role || request.auth?.token?.profile;
+  if (!request.auth || (request.auth.token.superAdmin !== true && role !== 'Admin_c')) {
+    throw new HttpsError('permission-denied', 'Admin access is required.');
+  }
+  const phone = normalizePhone(request.data?.phone);
+  const decision = request.data?.decision;
+  const businessName = safeText(request.data?.businessName, 160) || 'आपका व्यवसाय';
+  if (!/^\\d{10}$/.test(phone) || !['approved', 'rejected'].includes(decision)) {
+    throw new HttpsError('invalid-argument', 'Valid phone and review decision are required.');
+  }
+  const text = decision === 'approved'
+    ? '🎉 बधाई! ' + businessName + ' की लिस्टिंग Patna Business Directory में स्वीकृत हो गई है और प्रकाशित कर दी गई है। धन्यवाद!'
+    : 'नमस्कार, ' + businessName + ' की WhatsApp registration इस बार स्वीकृत नहीं हो सकी। कृपया जानकारी सुधारकर फिर से रजिस्टर करें या हमारी टीम से संपर्क करें।';
+  try {
+    await sendWhatsApp('91' + phone, text);
+    return { success: true };
+  } catch (error) {
+    throw new HttpsError('unavailable', 'WhatsApp notification could not be sent.');
+  }
+});
 
 exports.whatsappRegistrationWebhook = onRequest({
   region: REGION,
