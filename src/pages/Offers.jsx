@@ -5,6 +5,7 @@ import PublicHeader from '@/components/PublicHeader';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import ApperIcon from '@/components/ApperIcon';
+import { absoluteUrl, useSeo } from '@/hooks/useSeo';
 
 export const route = { path: '/offers', layout: 'public', access: 'public' };
 
@@ -22,6 +23,24 @@ export default function Offers() {
 
   const offers = data?.offers ?? [];
   const coupons = data?.coupons ?? [];
+
+  useSeo({
+    title: 'Local Deals & Offers in Patna, Bihar | Patna Business Directory',
+    description: 'Patna और बिहार के local businesses के latest offers, discounts और coupon codes देखें। Restaurants, salons, shops और services पर पाएं खास बचत।',
+    canonical: '/offers',
+    jsonLd: offers.length > 0 ? {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'Local deals and offers in Patna, Bihar',
+      numberOfItems: offers.length,
+      itemListElement: offers.slice(0, 20).map((offer, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: offer.Name,
+        url: absoluteUrl(`/offers/${offer.Id}`),
+      })),
+    } : undefined,
+  });
 
   return (
     <div className="min-h-svh bg-background">

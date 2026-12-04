@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent } from '@/components/ui/card';
 import ApperIcon from '@/components/ApperIcon';
+import { useSeo } from '@/hooks/useSeo';
 
 export const route = { path: '/contact', layout: 'public', access: 'public' };
 
@@ -22,6 +23,12 @@ export default function Contact() {
 
   const supportEmail = settings?.find((item) => item.setting_key_c === 'support_email')?.setting_value_c;
   const supportWhatsapp = settings?.find((item) => item.setting_key_c === 'support_whatsapp')?.setting_value_c;
+
+  useSeo({
+    title: 'Contact & Support | Patna Business Directory',
+    description: 'Listing, account, payment या business profile से जुड़ी help के लिए Patna Business Directory team से संपर्क करें। Email, WhatsApp और support form उपलब्ध है।',
+    canonical: '/contact',
+  });
 
   async function submit(event) {
     event.preventDefault();

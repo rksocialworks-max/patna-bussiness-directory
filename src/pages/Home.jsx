@@ -5,6 +5,7 @@ import { listDocuments, COLLECTIONS } from '@/services/firebase/firestore';
 import PublicHeader from '@/components/PublicHeader';
 import BrandName from '@/components/BrandName';
 import HomepageBannerSlider from '@/components/HomepageBannerSlider';
+import { useSeo } from '@/hooks/useSeo';
 import HomepageSections from '@/components/HomepageSections';
 import { CATEGORIES, BIHAR_DISTRICTS, mergeCategoryRows } from '@/data/directoryOptions';
 import { Button } from '@/components/ui/button';
@@ -17,6 +18,13 @@ export default function Home() {
   const [search, setSearch] = useState('');
   const [district, setDistrict] = useState('');
   const navigate = useNavigate();
+
+  useSeo({
+    title: 'Patna Business Directory | Bihar Local Businesses, Shops & Services',
+    description: 'Patna और बिहार के verified local businesses, shops, services, doctors, restaurants और professionals खोजें। Category, district और city के हिसाब से भरोसेमंद बिज़नेस ढूँढें।',
+    canonical: '/',
+    keywords: 'Patna Business Directory, Bihar business directory, Patna local businesses, shops in Patna, services in Bihar, बिहार बिज़नेस डायरेक्टरी',
+  });
 
   const { data: categoryData } = useFetch(async () => {
     const rows = await listDocuments(COLLECTIONS.categoriesPublic, { sort: 'sort_order_c', pageSize: 100 });
@@ -53,7 +61,7 @@ export default function Home() {
               <p className="mt-5 max-w-xl text-base leading-relaxed text-[#304878]/75 md:text-lg">अपने शहर के भरोसेमंद दुकानदार, सर्विस प्रोवाइडर और प्रोफेशनल खोजें। Discover local businesses across Bihar.</p>
               <form onSubmit={submitSearch} className="mt-8 flex flex-col gap-2 rounded-2xl border border-[#E59700]/20 bg-white p-2 shadow-[0_18px_45px_-20px_rgba(48,72,120,0.35)] sm:flex-row">
                 <div className="flex min-w-0 flex-1 items-center gap-2 px-2"><ApperIcon name="Search" size={19} className="shrink-0 text-[#E59700]" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="बिज़नेस, सर्विस या कैटेगरी खोजें..." className="border-0 bg-transparent shadow-none focus-visible:ring-0" /></div>
-                <select value={district} onChange={(event) => setDistrict(event.target.value)} className="h-11 rounded-lg border border-[#F3D9B1] bg-white px-3 text-sm text-[#304878] sm:w-44"><option value="">सभी जिले</option>{BIHAR_DISTRICTS.map((item) => <option key={item} value={item}>{item}</option>)}</select>
+                <select value={district} onChange={(event) => setDistrict(event.target.value)} aria-label="जिला चुनें" className="h-11 rounded-lg border border-[#F3D9B1] bg-white px-3 text-sm text-[#304878] sm:w-44"><option value="">सभी जिले</option>{BIHAR_DISTRICTS.map((item) => <option key={item} value={item}>{item}</option>)}</select>
                 <Button type="submit" size="lg" className="bg-[#F07830] text-white shadow-sm hover:bg-[#d9651f] sm:px-7">खोजें <ApperIcon name="ArrowRight" size={16} /></Button>
               </form>
               <div className="mt-5 flex flex-wrap gap-4 text-xs text-[#304878]/70"><span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-[#168A63]" /> Verified Businesses</span><span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-[#E59700]" /> Premium Listings</span><span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-[#F07830]" /> All Bihar Districts</span></div>

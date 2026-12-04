@@ -2,10 +2,29 @@ import { Link } from 'react-router-dom';
 import PublicHeader from '@/components/PublicHeader';
 import { BIHAR_DISTRICTS } from '@/data/directoryOptions';
 import ApperIcon from '@/components/ApperIcon';
+import { absoluteUrl, useSeo } from '@/hooks/useSeo';
 
 export const route = { path: '/districts', layout: 'public', access: 'public' };
 
 export default function Districts() {
+  useSeo({
+    title: 'Bihar Districts Business Directory | All 38 Districts',
+    description: 'बिहार के सभी 38 जिलों में local businesses और services खोजें — Patna, Gaya, Muzaffarpur, Bhagalpur, Darbhanga और अधिक। District-wise shops, professionals और services की directory.',
+    canonical: '/districts',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'Bihar districts business directory',
+      numberOfItems: BIHAR_DISTRICTS.length,
+      itemListElement: BIHAR_DISTRICTS.map((district, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: district,
+        url: absoluteUrl(`/businesses?district=${encodeURIComponent(district)}`),
+      })),
+    },
+  });
+
   return (
     <div className="min-h-svh bg-background">
       <PublicHeader />

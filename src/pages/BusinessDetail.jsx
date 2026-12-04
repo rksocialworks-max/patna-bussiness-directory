@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useFetch } from '@/hooks/useFetch';
 import { getDocument, listDocuments, COLLECTIONS } from '@/services/firebase/firestore';
@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import ApperIcon from '@/components/ApperIcon';
 import BusinessExtras from '@/components/BusinessExtras';
+import { absoluteUrl, useSeo } from '@/hooks/useSeo';
 
 const FIELDS = [
   'Id', 'Name', 'category_c', 'subcategory_c', 'district_c', 'city_c',
@@ -44,31 +45,70 @@ export default function BusinessDetail() {
     return result.map((row) => ({ ...row, Id: row.Id ?? row.id }));
   }, [id]);
 
-  useEffect(() => {
-    if (business?.Name) {
-      document.title = business.seo_title_c || `${business.Name} | Patna Business Directory`;
-      let description = document.querySelector('meta[name="description"]');
-      if (!description) {
-        description = document.createElement('meta');
-        description.name = 'description';
-        document.head.appendChild(description);
-      }
-      description.content = business.meta_description_c || String(business.description_c || '').slice(0, 155);
-      const setMeta = (property, content) => {
-        let tag = document.querySelector(`meta[property="${property}"]`);
-        if (!tag) {
-          tag = document.createElement('meta');
-          tag.setAttribute('property', property);
-          document.head.appendChild(tag);
-        }
-        tag.content = content;
-      };
-      setMeta('og:title', document.title);
-      setMeta('og:description', description.content);
-      setMeta('og:type', 'business.business');
-      setMeta('og:url', window.location.href);
-    }
-  }, [business]);
+  const phone = business?.phone_c || '';
+  const whatsapp = business?.whatsapp_c || phone;
+  const premiumActive = Boolean(business?.is_premium_c) && (!business?.premium_expiry_c || business.premium_expiry_c >= new Date().toISOString().slice(0, 10));
+  const logoUrl = business?.logo_c?.[0]?.url ?? business?.logo_c?.[0]?.Url ?? '';
+  const coverUrl = premiumActive ? (business?.cover_c?.[0]?.url ?? business?.cover_c?.[0]?.Url ?? '') : '';
+  const canonicalPath = business
+    ? `/businesses/${business.Id ?? id}${business.slug_c ? `/${business.slug_c}` : ''}`
+    : `/businesses/${id}`;
+  const businessUrl = absoluteUrl(canonicalPath);
+  const seoTitle = business
+    ? (business.seo_title_c || `${business.Name} | ${business.category_c || 'Local Business'} in ${business.city_c || business.district_c || 'Bihar'} | Patna Business Directory`)
+    : 'Business profile not found | Patna Business Directory';
+  const seoDescription = business
+    ? (business.meta_description_c || String(business.description_c || `${business.Name} — ${business.category_c || 'local business'} in ${business.city_c || business.district_c || 'Bihar'}. Address, hours, reviews and contact details on Patna Business Directory.`).slice(0, 160))
+    : 'यह business profile उपलब्ध नहीं है। Patna Business Directory पर Bihar के अन्य local businesses खोजें।';
+
+  const businessSchema = business ? {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    '@id': `${businessUrl}#business`,
+    name: business.Name,
+    url: businessUrl,
+    description: business.description_c || undefined,
+    image: [logoUrl, coverUrl].filter(Boolean).map((value) => absoluteUrl(value)),
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: [business.area_c, business.address_c].filter(Boolean).join(', ') || undefined,
+      addressLocality: business.city_c || business.district_c || 'Patna',
+      addressRegion: 'Bihar',
+      postalCode: business.pincode_c || undefined,
+      addressCountry: 'IN',
+    },
+    telephone: phone || undefined,
+    hasMap: business.map_url_c || undefined,
+    sameAs: [business.facebook_c, business.instagram_c, business.youtube_c, business.linkedin_c, business.x_c, business.telegram_c].filter(Boolean),
+    aggregateRating: Number(business.rating_c) > 0 && Number(business.reviews_count_c) > 0 ? {
+      '@type': 'AggregateRating',
+      ratingValue: Number(business.rating_c),
+      reviewCount: Number(business.reviews_count_c),
+    } : undefined,
+  } : undefined;
+
+  useSeo({
+    enabled: !loading,
+    title: seoTitle,
+    description: seoDescription,
+    canonical: canonicalPath,
+    image: logoUrl || coverUrl || undefined,
+    type: 'website',
+    noindex: !business,
+    jsonLd: business ? [
+      businessSchema,
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: absoluteUrl('/') },
+          { '@type': 'ListItem', position: 2, name: 'Businesses', item: absoluteUrl('/businesses') },
+          ...(business.category_c ? [{ '@type': 'ListItem', position: 3, name: business.category_c, item: absoluteUrl(`/businesses?category=${encodeURIComponent(business.category_c)}`) }] : []),
+          { '@type': 'ListItem', position: business.category_c ? 4 : 3, name: business.Name, item: businessUrl },
+        ],
+      },
+    ] : undefined,
+  });
 
   async function submitReview(event) {
     event.preventDefault();
@@ -139,12 +179,6 @@ export default function BusinessDetail() {
     return <div className="min-h-svh bg-background"><PublicHeader /><div className="mx-auto max-w-3xl px-4 py-20 text-center"><h1 className="text-2xl font-bold">Business profile नहीं मिला</h1><p className="mt-2 text-sm text-muted-foreground">{error?.message ?? 'यह listing उपलब्ध नहीं है।'}</p><Button asChild className="mt-5"><Link to="/businesses">सभी बिज़नेस देखें</Link></Button><Button variant="ghost" className="ml-2" onClick={run}>Retry</Button></div></div>;
   }
 
-  const phone = business.phone_c || '';
-  const whatsapp = business.whatsapp_c || phone;
-  const premiumActive = Boolean(business.is_premium_c) && (!business.premium_expiry_c || business.premium_expiry_c >= new Date().toISOString().slice(0, 10));
-  const logoUrl = business.logo_c?.[0]?.url ?? business.logo_c?.[0]?.Url ?? '';
-  const coverUrl = premiumActive ? (business.cover_c?.[0]?.url ?? business.cover_c?.[0]?.Url ?? '') : '';
-
   return (
     <div className="min-h-svh bg-background">
       <PublicHeader />
@@ -198,7 +232,7 @@ export default function BusinessDetail() {
             <div className="mt-4 space-y-3">
               <Input required placeholder="Your name" value={enquiry.customer_name_c} onChange={(event) => setEnquiry((current) => ({ ...current, customer_name_c: event.target.value }))} />
               <Input required placeholder="Mobile number" value={enquiry.mobile_c} onChange={(event) => setEnquiry((current) => ({ ...current, mobile_c: event.target.value }))} />
-              {(enquiryBranches ?? []).length > 0 && <select value={enquiry.branch_c} onChange={(event) => setEnquiry((current) => ({ ...current, branch_c: event.target.value }))} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"><option value="">Send to main business</option>{enquiryBranches.map((branch) => <option key={branch.Id} value={branch.Id}>{branch.Name}</option>)}</select>}
+              {(enquiryBranches ?? []).length > 0 && <select value={enquiry.branch_c} onChange={(event) => setEnquiry((current) => ({ ...current, branch_c: event.target.value }))} aria-label="Branch चुनें" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"><option value="">Send to main business</option>{enquiryBranches.map((branch) => <option key={branch.Id} value={branch.Id}>{branch.Name}</option>)}</select>}
               <Textarea required rows={3} placeholder="What would you like to know?" value={enquiry.message_c} onChange={(event) => setEnquiry((current) => ({ ...current, message_c: event.target.value }))} />
               <Button type="submit" disabled={saving === 'enquiry'}>{saving === 'enquiry' ? 'Sending…' : 'Send Enquiry'}</Button>
             </div>
@@ -210,7 +244,7 @@ export default function BusinessDetail() {
             <div className="mt-4 space-y-3">
               <Input required placeholder="Your name" value={review.customer_name_c} onChange={(event) => setReview((current) => ({ ...current, customer_name_c: event.target.value }))} />
               <Input required placeholder="Mobile number (OTP verification not connected in demo)" value={review.mobile_c} onChange={(event) => setReview((current) => ({ ...current, mobile_c: event.target.value }))} />
-              <select value={review.rating_c} onChange={(event) => setReview((current) => ({ ...current, rating_c: event.target.value }))} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"><option value="5">5 Stars</option><option value="4">4 Stars</option><option value="3">3 Stars</option><option value="2">2 Stars</option><option value="1">1 Star</option></select>
+              <select value={review.rating_c} onChange={(event) => setReview((current) => ({ ...current, rating_c: event.target.value }))} aria-label="Rating चुनें" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"><option value="5">5 Stars</option><option value="4">4 Stars</option><option value="3">3 Stars</option><option value="2">2 Stars</option><option value="1">1 Star</option></select>
               <Input placeholder="Review title" value={review.title_c} onChange={(event) => setReview((current) => ({ ...current, title_c: event.target.value }))} />
               <Textarea required rows={3} placeholder="Share your experience..." value={review.review_c} onChange={(event) => setReview((current) => ({ ...current, review_c: event.target.value }))} />
               <Button type="submit" disabled={saving === 'review'}>{saving === 'review' ? 'Submitting…' : 'Submit Review'}</Button>
@@ -228,7 +262,7 @@ export default function BusinessDetail() {
         <details className="mt-6 rounded-2xl border border-border bg-card p-5">
           <summary className="cursor-pointer font-semibold">Report this business listing</summary>
           <form onSubmit={submitReport} className="mt-4 space-y-3">
-            <select value={report.reason_c} onChange={(event) => setReport((current) => ({ ...current, reason_c: event.target.value }))} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"><option>Incorrect Info</option><option>Spam</option><option>Closed</option><option>Other</option></select>
+            <select value={report.reason_c} onChange={(event) => setReport((current) => ({ ...current, reason_c: event.target.value }))} aria-label="Report का कारण चुनें" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"><option>Incorrect Info</option><option>Spam</option><option>Closed</option><option>Other</option></select>
             <Textarea required rows={3} placeholder="Describe the issue..." value={report.description_c} onChange={(event) => setReport((current) => ({ ...current, description_c: event.target.value }))} />
             <Button type="submit" variant="outline" disabled={saving === 'report'}>{saving === 'report' ? 'Submitting…' : 'Submit Report'}</Button>
           </form>

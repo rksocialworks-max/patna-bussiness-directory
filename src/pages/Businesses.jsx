@@ -8,6 +8,7 @@ import { CATEGORIES, BIHAR_DISTRICTS, mergeCategoryRows } from '@/data/directory
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import ApperIcon from '@/components/ApperIcon';
+import { absoluteUrl, useSeo } from '@/hooks/useSeo';
 
 const FIELDS = [
   'Id', 'Name', 'category_c', 'subcategory_c', 'district_c', 'city_c', 'area_c', 'pincode_c',
@@ -88,6 +89,37 @@ export default function Businesses() {
     return result;
   }, [data, verifiedOnly, premiumOnly, nearby, location, sort]);
 
+  const seoPlace = district || 'Bihar';
+  const seoTitle = category
+    ? `${category} in ${seoPlace} | Patna Business Directory`
+    : district
+      ? `Businesses in ${district}, Bihar | Patna Business Directory`
+      : 'Bihar Business Listings | Shops, Services & Professionals';
+  const seoDescription = `Patna और बिहार के ${category ? `${category} ` : ''}business listings खोजें${district ? ` — ${district} जिले में` : ''}. Verified shops, services और professionals की जानकारी, संपर्क और reviews एक ही जगह।`;
+  const canonicalParams = new URLSearchParams();
+  if (category) canonicalParams.set('category', category);
+  if (district) canonicalParams.set('district', district);
+  const canonicalQuery = canonicalParams.toString();
+
+  useSeo({
+    title: seoTitle,
+    description: seoDescription,
+    canonical: canonicalQuery ? `/businesses?${canonicalQuery}` : '/businesses',
+    noindex: Boolean(search.trim()),
+    jsonLd: rows.length > 0 ? {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: seoTitle,
+      numberOfItems: rows.length,
+      itemListElement: rows.slice(0, 12).map((business, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: absoluteUrl(`/businesses/${business.Id}/${business.slug_c || 'business'}`),
+        name: business.Name,
+      })),
+    } : undefined,
+  });
+
   function locateMe() {
     if (!navigator.geolocation) {
       setLocationError('This browser does not support location access.');
@@ -139,8 +171,8 @@ export default function Businesses() {
         <div className="mt-7 rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div className="grid gap-3 md:grid-cols-[1.5fr_1fr_1fr_auto]">
             <div className="relative"><ApperIcon name="Search" size={17} className="absolute left-3 top-3 text-muted-foreground" /><Input value={search} onChange={(event) => { setSearch(event.target.value); setVisibleCount(12); }} placeholder="Business name खोजें..." className="pl-9" /></div>
-            <select value={category} onChange={(event) => setCategory(event.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm"><option value="">सभी कैटेगरी</option>{(categoryRows ?? []).map((item) => <option key={item.Id} value={item.Name}>{CATEGORIES.find((categoryItem) => categoryItem.name === item.Name)?.hindi || item.Name}</option>)}</select>
-            <select value={district} onChange={(event) => setDistrict(event.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm"><option value="">सभी जिले</option>{BIHAR_DISTRICTS.map((item) => <option key={item} value={item}>{item}</option>)}</select>
+            <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="कैटेगरी चुनें" className="h-10 rounded-md border border-input bg-background px-3 text-sm"><option value="">सभी कैटेगरी</option>{(categoryRows ?? []).map((item) => <option key={item.Id} value={item.Name}>{CATEGORIES.find((categoryItem) => categoryItem.name === item.Name)?.hindi || item.Name}</option>)}</select>
+            <select value={district} onChange={(event) => setDistrict(event.target.value)} aria-label="जिला चुनें" className="h-10 rounded-md border border-input bg-background px-3 text-sm"><option value="">सभी जिले</option>{BIHAR_DISTRICTS.map((item) => <option key={item} value={item}>{item}</option>)}</select>
             <Button variant="outline" onClick={resetFilters}>Reset</Button>
           </div>
           <details className="mt-4 border-t border-border pt-3">
@@ -164,7 +196,7 @@ export default function Businesses() {
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-semibold">{rows.length} Business Listings</p>
           <div className="flex flex-wrap items-center gap-2">
-            <select value={sort} onChange={(event) => setSort(event.target.value)} className="h-9 rounded-md border border-input bg-background px-2 text-xs"><option value="relevant">Most Relevant</option><option value="premium">Premium First</option><option value="rating">Highest Rated</option><option value="newest">Newest First</option><option value="nearest" disabled={!location}>Nearest First</option><option value="name">Business Name (A–Z)</option></select>
+            <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="क्रम चुनें" className="h-9 rounded-md border border-input bg-background px-2 text-xs"><option value="relevant">Most Relevant</option><option value="premium">Premium First</option><option value="rating">Highest Rated</option><option value="newest">Newest First</option><option value="nearest" disabled={!location}>Nearest First</option><option value="name">Business Name (A–Z)</option></select>
             <Button size="sm" variant="outline" asChild><a href={mapUrl} target="_blank" rel="noreferrer"><ApperIcon name="Map" size={15} /> Map View</a></Button>
             <div className="flex rounded-lg border border-border p-1"><Button size="sm" variant={view === 'grid' ? 'default' : 'ghost'} onClick={() => setView('grid')}><ApperIcon name="Grid2X2" size={15} /> Grid</Button><Button size="sm" variant={view === 'list' ? 'default' : 'ghost'} onClick={() => setView('list')}><ApperIcon name="List" size={15} /> List</Button></div>
           </div>

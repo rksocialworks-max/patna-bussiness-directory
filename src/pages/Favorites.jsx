@@ -6,6 +6,7 @@ import BusinessCard from '@/components/BusinessCard';
 import PublicHeader from '@/components/PublicHeader';
 import { Button } from '@/components/ui/button';
 import ApperIcon from '@/components/ApperIcon';
+import { useSeo } from '@/hooks/useSeo';
 
 const FIELDS = ['Id', 'Name', 'category_c', 'district_c', 'city_c', 'area_c', 'description_c', 'phone_c', 'whatsapp_c', 'logo_c', 'slug_c', 'premium_expiry_c', 'is_premium_c', 'is_verified_c', 'rating_c', 'reviews_count_c'];
 
@@ -20,6 +21,13 @@ function readFavorites() {
 export const route = { path: '/favorites', layout: 'public', access: 'public' };
 
 export default function Favorites() {
+  useSeo({
+    title: 'Saved Businesses | Patna Business Directory',
+    description: 'आपकी saved business listings — Patna Business Directory.',
+    canonical: '/favorites',
+    noindex: true,
+  });
+
   const [ids, setIds] = useState(readFavorites);
   const { data, loading, error, run } = useFetch(async () => {
     if (!ids.length) return [];

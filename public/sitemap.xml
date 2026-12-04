@@ -6,7 +6,11 @@
   <url><loc>https://patnabiz.in/districts</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://patnabiz.in/offers</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://patnabiz.in/contact</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://patnabiz.in/pages/about-us</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://patnabiz.in/pages/privacy-policy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://patnabiz.in/pages/terms-and-conditions</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://patnabiz.in/pages/about-us</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://patnabiz.in/pages/help-support</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://patnabiz.in/pages/faq</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://patnabiz.in/pages/refund-cancellation</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://patnabiz.in/pages/privacy-policy</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://patnabiz.in/pages/terms-and-conditions</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://patnabiz.in/pages/disclaimer</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>

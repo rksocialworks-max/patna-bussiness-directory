@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea';
 import ConfirmDeleteButton from '@/components/ConfirmDeleteButton';
 import PublicHeader from '@/components/PublicHeader';
 import ApperIcon from '@/components/ApperIcon';
+import { absoluteUrl, useSeo } from '@/hooks/useSeo';
 
 export const route = { path: '/offers/:id', layout: 'public', access: 'public' };
 
@@ -83,6 +84,34 @@ export default function OfferDetail() {
       toast.error(error.message || 'Unable to delete offer.');
     }
   }
+
+  const offerCanonical = `/offers/${id}`;
+  useSeo({
+    enabled: !loading,
+    title: offer ? `${offer.Name}${offer.discount_c ? ` — ${offer.discount_c}` : ''} | Local Offer in Patna, Bihar` : 'Offer not found | Patna Business Directory',
+    description: offer ? String(offer.description_c || `${offer.Name} — local deal on Patna Business Directory.`).slice(0, 160) : 'यह offer उपलब्ध नहीं है। Patna और बिहार के latest local deals देखें।',
+    canonical: offerCanonical,
+    noindex: !offer,
+    jsonLd: offer ? [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: offer.Name,
+        description: offer.description_c || undefined,
+        url: absoluteUrl(offerCanonical),
+        isPartOf: { '@type': 'WebSite', name: 'Patna Business Directory', url: absoluteUrl('/') },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: absoluteUrl('/') },
+          { '@type': 'ListItem', position: 2, name: 'Offers', item: absoluteUrl('/offers') },
+          { '@type': 'ListItem', position: 3, name: offer.Name, item: absoluteUrl(offerCanonical) },
+        ],
+      },
+    ] : undefined,
+  });
 
   if (loading) return <div className="min-h-svh bg-background"><PublicHeader /><div className="mx-auto max-w-3xl p-8"><div className="h-48 animate-pulse rounded-2xl bg-muted" /></div></div>;
   if (error || !offer) return <div className="min-h-svh bg-background"><PublicHeader /><div className="mx-auto max-w-3xl p-8 text-center"><p className="text-sm text-destructive">{error?.message || 'Offer not found.'}</p><Button asChild className="mt-4"><Link to="/offers">Back to Offers</Link></Button></div></div>;

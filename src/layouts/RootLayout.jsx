@@ -102,6 +102,24 @@ export default function RootLayout() {
     }
   }, [location.pathname, isInitialized, allowed, user]);
 
+  // Keep account, admin, owner and transient tool pages out of search results.
+  // Public pages overwrite this through useSeo when the visitor navigates back.
+  useEffect(() => {
+    const path = location.pathname;
+    const isPrivateRoute = AUTH_PAGE_PATTERN.test(path)
+      || /^\/(admin|owner|manager|access-denied|favorites|compare)(\/|$)/.test(path);
+    if (!isPrivateRoute) return;
+    ['robots', 'googlebot'].forEach((name) => {
+      let meta = document.head.querySelector(`meta[name="${name}"]`);
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.setAttribute('name', name);
+        document.head.appendChild(meta);
+      }
+      meta.setAttribute('content', 'noindex, nofollow, noarchive');
+    });
+  }, [location.pathname]);
+
   const handleLogout = useCallback(async () => {
     await signOutCurrentUser();
     dispatch(clearUser());

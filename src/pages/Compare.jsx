@@ -5,6 +5,7 @@ import { listDocuments, COLLECTIONS } from '@/services/firebase/firestore';
 import PublicHeader from '@/components/PublicHeader';
 import { Button } from '@/components/ui/button';
 import ApperIcon from '@/components/ApperIcon';
+import { useSeo } from '@/hooks/useSeo';
 
 const FIELDS = ['Id', 'Name', 'category_c', 'district_c', 'city_c', 'address_c', 'description_c', 'rating_c', 'reviews_count_c', 'is_verified_c', 'is_premium_c', 'premium_expiry_c', 'hours_c', 'phone_c', 'whatsapp_c', 'website_c', 'slug_c'];
 
@@ -19,6 +20,13 @@ function readCompare() {
 export const route = { path: '/compare', layout: 'public', access: 'public' };
 
 export default function Compare() {
+  useSeo({
+    title: 'Compare Businesses | Patna Business Directory',
+    description: 'अपने चुने हुए businesses की तुलना करें — Patna Business Directory.',
+    canonical: '/compare',
+    noindex: true,
+  });
+
   const [ids, setIds] = useState(readCompare);
   const { data, loading, error, run } = useFetch(async () => {
     if (!ids.length) return [];

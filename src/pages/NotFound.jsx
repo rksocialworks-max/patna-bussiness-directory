@@ -1,8 +1,15 @@
 import { Link } from 'react-router-dom';
 import { FileQuestion, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useSeo } from '@/hooks/useSeo';
 
 export default function NotFound({ pageName }) {
+  useSeo({
+    title: 'Page not found | Patna Business Directory',
+    description: 'यह page उपलब्ध नहीं है। Patna Business Directory पर Bihar के local businesses खोजें।',
+    noindex: true,
+  });
+
   return (
     <div className="min-h-svh flex items-center justify-center bg-background px-4">
       <div className="max-w-md w-full text-center">

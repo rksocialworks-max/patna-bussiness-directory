@@ -20,7 +20,7 @@ export default function PublicHeader() {
     <>
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-[72px] max-w-7xl items-center gap-4 px-4 md:px-8">
-        <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Patna Business Directory — होम">
+        <Link to="/" className="flex shrink-0 items-center gap-2.5">
           <img src="/brand-logo.jpeg" alt="Patna Business Directory" className="h-11 w-auto rounded-lg" />
           <BrandName size="large" className="hidden sm:inline-flex" />
         </Link>

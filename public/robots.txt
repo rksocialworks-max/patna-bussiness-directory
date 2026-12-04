@@ -1,7 +1,17 @@
 User-agent: *
 Allow: /
-Disallow: /admin/
-Disallow: /owner/
-Disallow: /manager/
+Disallow: /admin
+Disallow: /owner
+Disallow: /manager
+Disallow: /login
+Disallow: /signup
+Disallow: /callback
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /accept-invite
+Disallow: /access-denied
+Disallow: /favorites
+Disallow: /compare
 
 Sitemap: https://patnabiz.in/sitemap.xml
