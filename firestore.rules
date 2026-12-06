@@ -358,6 +358,14 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid && request.resource.data.status_c == 'New';
       allow update, delete: if isAdmin();
     }
+    // Social marketing records are accessed only through Admin-only Cloud Functions.
+    match /social_posts/{postId} {
+      allow read, write: if false;
+    }
+
+    match /social_agent_settings/{settingId} {
+      allow read, write: if false;
+    }
 
     match /{document=**} {
       allow read, write: if false;
