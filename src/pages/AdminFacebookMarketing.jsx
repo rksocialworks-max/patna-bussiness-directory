@@ -40,12 +40,12 @@ function formatDate(value) {
 }
 
 function StatusBadge({ status }) {
-  const variant = status === 'Published'
-    ? 'success'
-    : status === 'Failed'
-      ? 'destructive'
-      : status === 'Scheduled'
-        ? 'secondary'
+  const variant = status === 'Failed'
+    ? 'destructive'
+    : status === 'Scheduled'
+      ? 'secondary'
+      : status === 'Published'
+        ? 'default'
         : 'outline';
   return <Badge variant={variant}>{status || 'Draft'}</Badge>;
 }
