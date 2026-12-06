@@ -331,11 +331,12 @@ exports.autoPublishSocialPosts = onSchedule(
     const settings = settingsSnapshot.exists ? settingsSnapshot.data() : {};
     const due = await db.collection('social_posts')
       .where('status_c', '==', 'Scheduled')
-      .where('scheduled_at_c', '<=', Timestamp.fromDate(now))
-      .limit(10)
+      .limit(50)
       .get();
 
     for (const document of due.docs) {
+      const scheduledAt = document.data().scheduled_at_c;
+      if (!scheduledAt || typeof scheduledAt.toMillis !== 'function' || scheduledAt.toMillis() > now.getTime()) continue;
       try {
         await publishPostDocument(document.id);
       } catch (error) {
