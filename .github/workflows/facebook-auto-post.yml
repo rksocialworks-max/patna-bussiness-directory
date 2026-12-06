@@ -1,0 +1,98 @@
+name: Facebook Auto Post
+
+# Publishes one Hindi post to the "Patna Business Directory" Facebook Page every day.
+# The post rotates between new listings, featured (premium) listings and active offers.
+#
+# Required repository secrets:
+#   FB_PAGE_ID             numeric Facebook Page id
+#   FB_PAGE_ACCESS_TOKEN   long-lived Page access token with pages_manage_posts
+#   GEMINI_API_KEY         optional, enables the AI caption polish
+#   FIREBASE_API_KEY       optional, falls back to the VITE_FIREBASE_API_KEY repository variable
+#
+# Run this workflow manually with dry_run = true to preview a post without publishing.
+
+on:
+  schedule:
+    # 10:00 IST (04:30 UTC) every day.
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview the post without publishing to Facebook"
+        required: false
+        type: boolean
+        default: false
+      post_type:
+        description: "Which kind of post to publish"
+        required: false
+        type: choice
+        default: auto
+        options:
+          - auto
+          - new
+          - featured
+          - offer
+
+permissions:
+  contents: read
+
+concurrency:
+  group: facebook-auto-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    # Never publish from a fork.
+    if: github.repository == 'rksocialworks-max/patna-bussiness-directory'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Verify required configuration
+        shell: bash
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY || vars.VITE_FIREBASE_API_KEY }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          for name in FIREBASE_API_KEY FB_PAGE_ID FB_PAGE_ACCESS_TOKEN; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing required GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+          if ! [[ "$FB_PAGE_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::FB_PAGE_ID must be the numeric Facebook Page id."
+            exit 1
+          fi
+
+      - name: Publish today's Facebook post
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY || vars.VITE_FIREBASE_API_KEY }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SITE_URL: https://patnabiz.in
+          POST_TYPE: ${{ inputs.post_type || 'auto' }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+        run: node scripts/facebook-auto-post.mjs
+
+      - name: Upload dry-run preview
+        if: always() && inputs.dry_run == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: facebook-dry-run-${{ github.run_id }}
+          path: .tmp/facebook-auto-post/
+          if-no-files-found: ignore
+          retention-days: 14
