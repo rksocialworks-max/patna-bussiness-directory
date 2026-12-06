@@ -986,3 +986,6 @@ exports.approveManualPremiumPayment = onCall(
     return result;
   },
 );
+
+// Facebook AI Marketing module (Admin-only callables and scheduled publisher).
+Object.assign(exports, require('./socialMarketing'));
