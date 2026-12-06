@@ -47,7 +47,17 @@ function normalizeScheduleTimes(value) {
   if (times.length !== value.length || times.some((item) => !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(item))) {
     throw new HttpsError('invalid-argument', 'Posting times must use HH:MM format without duplicates.');
   }
-  return times.sort();
+  const sorted = times.sort();
+  const minuteValues = sorted.map((time) => {
+    const [hour, minute] = time.split(':').map(Number);
+    return hour * 60 + minute;
+  });
+  for (let index = 1; index < minuteValues.length; index += 1) {
+    if (minuteValues[index] - minuteValues[index - 1] < 15) {
+      throw new HttpsError('invalid-argument', 'Keep at least 15 minutes between automatic posting slots.');
+    }
+  }
+  return sorted;
 }
 
 async function getApprovedBusinessFacts() {
