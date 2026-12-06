@@ -64,9 +64,19 @@ jobs:
           FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY || vars.VITE_FIREBASE_API_KEY }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
         run: |
           set -euo pipefail
-          for name in FIREBASE_API_KEY FB_PAGE_ID FB_PAGE_ACCESS_TOKEN; do
+          if [ -z "${FIREBASE_API_KEY:-}" ]; then
+            echo "::error::Missing Firebase API key (secret FIREBASE_API_KEY or variable VITE_FIREBASE_API_KEY)."
+            exit 1
+          fi
+          # A dry run only previews the post, so Facebook credentials are optional.
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: skipping Facebook credential checks."
+            exit 0
+          fi
+          for name in FB_PAGE_ID FB_PAGE_ACCESS_TOKEN; do
             if [ -z "${!name:-}" ]; then
               echo "::error::Missing required GitHub Actions secret: $name"
               exit 1
